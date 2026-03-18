@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 Kids English Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #ff6b6b;
+    --secondary: #ffd93d;
+    --accent: #6bcb77;
+    --blue: #4d96ff;
+    --purple: #c77dff;
+    --bg: #fff8f0;
+    --card-bg: #ffffff;
+    --text: #2d2d2d;
+    --shadow: 0 6px 20px rgba(0,0,0,0.10);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Baloo 2', cursive;
+    background: var(--bg);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,107,107,0.10) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(77,150,255,0.10) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(107,203,119,0.08) 0%, transparent 60%);
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+    padding: 16px 20px 0;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    text-shadow: 2px 3px 0 rgba(0,0,0,0.15);
+    letter-spacing: 1px;
+  }
+
+  #stars-display {
+    font-size: 1.2rem;
+    color: white;
+    font-weight: 600;
+    margin: 4px 0 12px;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+  }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-top: 12px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    max-width: 140px;
+    padding: 10px 6px 8px;
+    border: none;
+    background: rgba(255,255,255,0.25);
+    color: white;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 14px 14px 0 0;
+    transition: background 0.2s, transform 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .tab-btn .tab-icon { font-size: 1.4rem; }
+
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--primary);
+    transform: translateY(-2px);
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  main { padding: 20px 16px 40px; max-width: 960px; margin: 0 auto; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ─── BROWSE PANEL ─── */
+  .category-block { margin-bottom: 28px; }
+
+  .category-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .category-title::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.08), transparent);
+  }
+
+  .cards-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .card {
+    width: 110px;
+    min-height: 130px;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 10px 8px;
+    transition: transform 0.18s, box-shadow 0.18s;
+    border: 2.5px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 10px 28px rgba(0,0,0,0.14); }
+
+  .card.revealed { border-color: var(--accent); }
+
+  .card-emoji { font-size: 2.8rem; line-height: 1; }
+
+  .card-word {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-top: 6px;
+    display: none;
+    text-align: center;
+  }
+
+  .card-meaning {
+    font-size: 0.78rem;
+    color: #888;
+    display: none;
+    text-align: center;
+  }
+
+  .card.revealed .card-word,
+  .card.revealed .card-meaning { display: block; }
+
+  .browse-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* ─── GAME PANEL ─── */
+  #game-status {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  #game-prompt {
+    font-size: 1.15rem;
+    color: #666;
+    margin-bottom: 8px;
+  }
+
+  #game-target {
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px 32px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow);
+    min-width: 220px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    border: 3px solid var(--secondary);
+  }
+
+  #game-target:hover { transform: scale(1.02); }
+
+  #game-target .gt-emoji { font-size: 3.5rem; }
+  #game-target .gt-cn { font-size: 1.3rem; font-weight: 600; color: #555; }
+  #game-target .gt-hint { font-size: 0.85rem; color: #aaa; }
+
+  #game-feedback {
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+    min-height: 36px;
+    margin: 10px 0;
+  }
+
+  #game-feedback.correct { color: var(--accent); }
+  #game-feedback.wrong { color: var(--primary); }
+
+  #game-cards-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .game-card {
+    width: 110px;
+    min-height: 130px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 10px 8px;
+    transition: transform 0.18s, box-shadow 0.18s, background 0.2s;
+    border: 2.5px solid transparent;
+  }
+
+  .game-card:hover { transform: translateY(-3px); }
+
+  .game-card.correct-answer {
+    background: #eeffee;
+    border-color: var(--accent);
+    animation: pop 0.35s ease;
+  }
+
+  .game-card.wrong-answer {
+    background: #fff0f0;
+    border-color: var(--primary);
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* ─── FOLLOW-ALONG PANEL ─── */
+  #follow-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .follow-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #follow-progress {
+    font-size: 0.95rem;
+    color: #888;
+    font-weight: 600;
+  }
+
+  #follow-card {
+    width: 280px;
+    min-height: 280px;
+    background: white;
+    border-radius: 28px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 24px;
+    gap: 14px;
+    border: 4px solid var(--secondary);
+    animation: fadeInCard 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #follow-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,217,61,0.12);
+  }
+
+  @keyframes fadeInCard {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  #follow-emoji { font-size: 5rem; line-height: 1; }
+
+  #follow-word {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 1px;
+  }
+
+  #follow-meaning {
+    font-size: 1.15rem;
+    color: #777;
+    font-weight: 600;
+  }
+
+  #follow-category-tag {
+    font-size: 0.8rem;
+    background: var(--secondary);
+    color: #7a5500;
+    border-radius: 99px;
+    padding: 3px 12px;
+    font-weight: 700;
+  }
+
+  /* Mic button */
+  #mic-btn {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--primary), var(--purple));
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  #mic-btn:hover { transform: scale(1.08); }
+
+  #mic-btn.recording {
+    animation: pulse-mic 0.8s infinite;
+    background: linear-gradient(135deg, #ff3b3b, #c77dff);
+  }
+
+  @keyframes pulse-mic {
+    0%,100% { box-shadow: 0 6px 20px rgba(255,59,59,0.4); transform: scale(1); }
+    50%      { box-shadow: 0 6px 30px rgba(255,59,59,0.7); transform: scale(1.08); }
+  }
+
+  #mic-result {
+    font-size: 1rem;
+    min-height: 28px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  #mic-result.correct { color: var(--accent); }
+  #mic-result.wrong   { color: var(--primary); }
+  #mic-result.info    { color: #aaa; }
+
+  #follow-nav {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Progress bar */
+  #progress-bar-wrap {
+    width: 100%;
+    max-width: 360px;
+    height: 10px;
+    background: #e8e8e8;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  #progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 99px;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+  }
+
+  .btn:hover  { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.16); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary  { background: linear-gradient(135deg, var(--primary), #ff9a6b); color: white; }
+  .btn-green    { background: linear-gradient(135deg, var(--accent), #40c057); color: white; }
+  .btn-blue     { background: linear-gradient(135deg, var(--blue), #845ef7); color: white; }
+  .btn-yellow   { background: linear-gradient(135deg, var(--secondary), #ffb800); color: #7a5500; }
+  .btn-gray     { background: #eee; color: #555; box-shadow: none; }
+  .btn-gray:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+  .btn:disabled { opacity: 0.45; pointer-events: none; }
+
+  /* Auto-play toggle */
+  #auto-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #666;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .toggle-switch {
+    width: 42px; height: 24px;
+    background: #ddd;
+    border-radius: 99px;
+    position: relative;
+    transition: background 0.25s;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .toggle-switch.on { background: var(--accent); }
+
+  .toggle-knob {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    transition: left 0.25s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .toggle-switch.on .toggle-knob { left: 21px; }
+
+  /* ─── CONFETTI ─── */
+  .burst { pointer-events: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; }
+
+  /* ─── SPELLING PANEL ─── */
+  #spell-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding-top: 8px;
+  }
+
+  #spell-card {
+    background: white;
+    border-radius: 28px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    border: 4px solid var(--blue);
+    min-width: 280px;
+    max-width: 380px;
+    width: 100%;
+    animation: fadeInCard 0.4s ease;
+  }
+
+  #spell-emoji { font-size: 4.5rem; line-height: 1; }
+  #spell-meaning { font-size: 1.3rem; font-weight: 700; color: #555; }
+  #spell-category { font-size: 0.8rem; background: var(--blue); color: white; border-radius: 99px; padding: 3px 12px; font-weight: 700; }
+
+  /* Letter boxes */
+  #spell-boxes {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 8px 0 4px;
+  }
+
+  .letter-box {
+    width: 40px;
+    height: 46px;
+    border: 2.5px solid #ddd;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text);
+    background: #fafafa;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    text-transform: lowercase;
+  }
+
+  .letter-box.filled  { border-color: var(--blue); background: #eef5ff; }
+  .letter-box.correct { border-color: var(--accent); background: #eeffee; color: var(--accent); animation: pop 0.3s ease; }
+  .letter-box.wrong   { border-color: var(--primary); background: #fff0f0; color: var(--primary); animation: shake 0.3s ease; }
+  .letter-box.hint    { border-color: var(--secondary); background: #fffbee; color: #b87a00; }
+
+  /* Hidden real input */
+  #spell-input-hidden {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+  }
+
+  #spell-type-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  #spell-input {
+    width: 100%;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 12px 20px;
+    border: 3px solid #ddd;
+    border-radius: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    letter-spacing: 4px;
+    color: var(--text);
+    background: white;
+    text-transform: lowercase;
+  }
+
+  #spell-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(77,150,255,0.15); }
+  #spell-input.correct { border-color: var(--accent); background: #eeffee; }
+  #spell-input.wrong   { border-color: var(--primary); background: #fff0f0; }
+
+  #spell-feedback {
+    font-size: 1.2rem;
+    font-weight: 700;
+    min-height: 32px;
+    text-align: center;
+  }
+  #spell-feedback.correct { color: var(--accent); }
+  #spell-feedback.wrong   { color: var(--primary); }
+  #spell-feedback.hint-msg { color: #b87a00; }
+
+  .spell-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  #spell-progress {
+    font-size: 0.95rem;
+    color: #888;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  #spell-score-bar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #555;
+  }
+
+  .score-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #eee;
+    transition: background 0.3s;
+  }
+  .score-dot.correct { background: var(--accent); }
+  .score-dot.wrong   { background: var(--primary); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌟 Kids English Game 🌟</h1>
+  <div id="stars-display">⭐ 0</div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('browse')" id="tab-browse">
+      <span class="tab-icon">📚</span>学词
+    </button>
+    <button class="tab-btn" onclick="switchTab('game')" id="tab-game">
+      <span class="tab-icon">🎮</span>游戏
+    </button>
+    <button class="tab-btn" onclick="switchTab('follow')" id="tab-follow">
+      <span class="tab-icon">🎤</span>跟读
+    </button>
+    <button class="tab-btn" onclick="switchTab('spell')" id="tab-spell">
+      <span class="tab-icon">✏️</span>拼写
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══════════ BROWSE PANEL ══════════ -->
+  <div class="panel active" id="panel-browse">
+    <div class="browse-controls">
+      <button class="btn btn-primary" onclick="resetAllCards()">🔄 全部收起</button>
+      <button class="btn btn-green" onclick="revealAllCards()">👁 全部展示</button>
+    </div>
+    <div id="browse-content"></div>
+  </div>
+
+  <!-- ══════════ GAME PANEL ══════════ -->
+  <div class="panel" id="panel-game">
+    <div id="game-status">
+      <p id="game-prompt">点击「开始游戏」，听单词，找卡片！</p>
+      <div id="game-target" style="display:none" onclick="speakCurrentWord()">
+        <div class="gt-emoji" id="gt-emoji">❓</div>
+        <div class="gt-cn" id="gt-cn">???</div>
+        <div class="gt-hint">🔊 点击再听一次</div>
+      </div>
+    </div>
+    <div id="game-feedback"></div>
+    <div style="text-align:center; margin-bottom: 16px;">
+      <button class="btn btn-primary" onclick="startGame()" id="start-game-btn">🎮 开始游戏</button>
+    </div>
+    <div id="game-cards-area"></div>
+  </div>
+
+  <!-- ══════════ FOLLOW-ALONG PANEL ══════════ -->
+  <div class="panel" id="panel-follow">
+    <div id="follow-container">
+
+      <!-- Controls row -->
+      <div class="follow-controls">
+        <button class="btn btn-primary" onclick="followStart()">▶ 开始跟读</button>
+        <label id="auto-toggle" title="自动下一个">
+          <div class="toggle-switch" id="auto-switch" onclick="toggleAuto()">
+            <div class="toggle-knob"></div>
+          </div>
+          自动翻页
+        </label>
+      </div>
+
+      <!-- Progress -->
+      <div style="width:100%; max-width:360px; text-align:center;">
+        <div id="follow-progress">准备好了吗？按「开始跟读」！</div>
+        <div id="progress-bar-wrap">
+          <div id="progress-bar-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Main card -->
+      <div id="follow-card">
+        <div id="follow-emoji">🌟</div>
+        <div id="follow-word" style="color:var(--secondary)">准备</div>
+        <div id="follow-meaning">点击开始跟读</div>
+        <div id="follow-category-tag">—</div>
+      </div>
+
+      <!-- Speak again + mic -->
+      <div style="display:flex; gap:16px; align-items:center; justify-content:center;">
+        <button class="btn btn-yellow" onclick="speakCurrentFollow()" id="speak-again-btn" disabled>🔊 再听一次</button>
+        <button id="mic-btn" onclick="toggleMic()" disabled title="点击录音跟读">🎙</button>
+      </div>
+
+      <div id="mic-result" class="info">点击麦克风按钮录音跟读</div>
+
+      <!-- Nav buttons -->
+      <div id="follow-nav">
+        <button class="btn btn-gray" onclick="followPrev()" id="prev-btn" disabled>← 上一个</button>
+        <button class="btn btn-blue" onclick="followNext()" id="next-btn" disabled>下一个 →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════ SPELLING PANEL ══════════ -->
+  <div class="panel" id="panel-spell">
+    <div id="spell-container">
+
+      <div class="spell-controls">
+        <button class="btn btn-blue" onclick="spellStart()">✏️ 开始拼写</button>
+        <button class="btn btn-yellow" onclick="spellHint()" id="spell-hint-btn" disabled>💡 提示</button>
+        <button class="btn btn-gray" onclick="spellSkip()" id="spell-skip-btn" disabled>⏭ 跳过</button>
+      </div>
+
+      <div id="spell-progress">准备好了吗？按「开始拼写」！</div>
+      <div id="spell-score-bar"></div>
+
+      <div id="spell-card">
+        <div id="spell-emoji">✏️</div>
+        <div id="spell-meaning">看图拼单词</div>
+        <div id="spell-category">—</div>
+        <div id="spell-boxes"></div>
+      </div>
+
+      <div id="spell-type-area">
+        <input id="spell-input" type="text" placeholder="在这里输入..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled oninput="onSpellInput()" onkeydown="onSpellKey(event)" />
+        <div id="spell-feedback"></div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn btn-yellow" onclick="spellSpeak()" id="spell-speak-btn" disabled>🔊 听发音</button>
+        <button class="btn btn-green" onclick="spellSubmit()" id="spell-submit-btn" disabled>✅ 提交</button>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const data = {
+  "🌦 天气": [{w:"gloomy",c:"阴沉的",i:"☁️"},{w:"rain",c:"雨",i:"🌧"},{w:"cloud",c:"云",i:"☁️"},{w:"awful",c:"很糟糕",i:"😖"},{w:"sky",c:"天空",i:"🌤"}],
+  "🐭 动物": [{w:"mice",c:"老鼠",i:"🐭"},{w:"mouse",c:"一只老鼠",i:"🐭"}],
+  "🎒 物品": [{w:"backpack",c:"背包",i:"🎒"},{w:"stopwatch",c:"秒表",i:"⏱"},{w:"maze",c:"迷宫",i:"🌀"},{w:"creep",c:"爬行",i:"🐌"}],
+  "🌌 世界": [{w:"stars",c:"星星",i:"⭐"},{w:"space",c:"太空",i:"🚀"},{w:"museum",c:"博物馆",i:"🏛"}],
+  "🚗 生活": [{w:"movie",c:"电影",i:"🎬"},{w:"ball",c:"球",i:"⚽"},{w:"cars",c:"汽车",i:"🚗"},{w:"jars",c:"广口瓶",i:"🫙"},{w:"gas",c:"汽油",i:"⛽"},{w:"bars",c:"条",i:"🍫"},{w:"chance",c:"机会",i:"🎲"},{w:"sit",c:"坐",i:"🪑"},{w:"dizzy",c:"头晕",i:"😵"}],
+  "😊 形容词": [{w:"fat",c:"胖的",i:"🐻"},{w:"woman",c:"女人",i:"👩"},{w:"thin",c:"瘦",i:"🪶"},{w:"tall",c:"高的",i:"🦒"},{w:"short",c:"矮的",i:"🐥"},{w:"dirty",c:"脏的",i:"🪨"},{w:"clean",c:"干净的",i:"🧼"},{w:"hot",c:"热的",i:"🔥"},{w:"cold",c:"冷的",i:"❄️"},{w:"old",c:"老的",i:"👴"},{w:"young",c:"年轻的",i:"🧒"},{w:"busy",c:"忙的",i:"🏃"},{w:"lazy",c:"懒的",i:"😴"}],
+  "🏫 学校": [{w:"huge",c:"巨大的",i:"🏢"},{w:"globe",c:"地球仪",i:"🌍"},{w:"basketball",c:"篮球",i:"🏀"},{w:"team",c:"团队",i:"👥"},{w:"field",c:"场地",i:"🏟"},{w:"trip",c:"旅行",i:"🧳"},{w:"permission",c:"许可",i:"✅"},{w:"slip",c:"纸条",i:"📄"},{w:"against",c:"反对",i:"⚔️"},{w:"fear",c:"害怕",i:"😨"},{w:"anywhere",c:"任何地方",i:"🌎"},{w:"rule",c:"规则",i:"📏"},{w:"sign",c:"标志",i:"🚸"},{w:"principal",c:"校长",i:"👩‍🏫"},{w:"office",c:"办公室",i:"🏫"}]
+};
+
+// Build flat list: [{w, c, i, cat}, ...]
+const allWords = [];
+for (const cat in data) {
+  data[cat].forEach(item => allWords.push({ ...item, cat }));
+}
+
+/* ══════════════════════════════════════════
+   STARS
+══════════════════════════════════════════ */
+let totalStars = parseInt(localStorage.getItem('stars') || 0);
+
+function updateStarsDisplay() {
+  document.getElementById('stars-display').textContent = '⭐ ' + totalStars;
+}
+updateStarsDisplay();
+
+function addStar(word) {
+  if (!localStorage.getItem('learned_' + word)) {
+    localStorage.setItem('learned_' + word, 'true');
+    totalStars++;
+    localStorage.setItem('stars', totalStars);
+    updateStarsDisplay();
+    burstConfetti();
+  }
+}
+
+/* ══════════════════════════════════════════
+   SPEECH (TTS)
+══════════════════════════════════════════ */
+function speak(text, onEnd) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.88;
+  if (onEnd) u.onend = onEnd;
+  speechSynthesis.speak(u);
+}
+
+/* ══════════════════════════════════════════
+   TAB SWITCHING
+══════════════════════════════════════════ */
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'browse') renderBrowse();
+  if (name === 'game') buildGameCards();
+}
+
+/* ══════════════════════════════════════════
+   BROWSE PANEL
+══════════════════════════════════════════ */
+function renderBrowse() {
+  const container = document.getElementById('browse-content');
+  container.innerHTML = '';
+  for (const cat in data) {
+    const block = document.createElement('div');
+    block.className = 'category-block';
+    block.innerHTML = `<div class="category-title">${cat}</div>`;
+    const grid = document.createElement('div');
+    grid.className = 'cards-grid';
+    data[cat].forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card' + (localStorage.getItem('learned_' + item.w) ? ' revealed' : '');
+      card.dataset.word = item.w;
+      card.innerHTML = `
+        <div class="card-emoji">${item.i}</div>
+        <div class="card-word">${item.w}</div>
+        <div class="card-meaning">${item.c}</div>
+      `;
+      card.onclick = () => {
+        card.classList.add('revealed');
+        speak(item.w);
+      };
+      grid.appendChild(card);
+    });
+    block.appendChild(grid);
+    container.appendChild(block);
+  }
+}
+
+function resetAllCards() {
+  document.querySelectorAll('#browse-content .card').forEach(c => c.classList.remove('revealed'));
+}
+
+function revealAllCards() {
+  document.querySelectorAll('#browse-content .card').forEach(c => c.classList.add('revealed'));
+}
+
+renderBrowse();
+
+/* ══════════════════════════════════════════
+   GAME PANEL
+══════════════════════════════════════════ */
+let gameCurrentWord = null;
+let gameActive = false;
+
+function buildGameCards() {
+  const area = document.getElementById('game-cards-area');
+  area.innerHTML = '';
+  allWords.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.dataset.word = item.w;
+    card.innerHTML = `
+      <div class="card-emoji">${item.i}</div>
+      <div class="card-word" style="display:none; font-size:0.85rem; font-weight:800; color:var(--primary); margin-top:6px; text-align:center;">${item.w}</div>
+      <div class="card-meaning" style="display:none; font-size:0.75rem; color:#888; text-align:center;">${item.c}</div>
+    `;
+    card.onclick = () => onGameCardClick(card, item);
+    area.appendChild(card);
+  });
+}
+
+function speakCurrentWord() {
+  if (gameCurrentWord) speak(gameCurrentWord.w);
+}
+
+function startGame() {
+  gameActive = true;
+  document.getElementById('game-feedback').textContent = '';
+  document.getElementById('game-feedback').className = '';
+  // Reset card appearances
+  document.querySelectorAll('.game-card').forEach(c => {
+    c.classList.remove('correct-answer', 'wrong-answer');
+    c.querySelectorAll('.card-word, .card-meaning').forEach(el => el.style.display = 'none');
+  });
+
+  gameCurrentWord = allWords[Math.floor(Math.random() * allWords.length)];
+  speak(gameCurrentWord.w);
+
+  const target = document.getElementById('game-target');
+  target.style.display = 'flex';
+  document.getElementById('gt-emoji').textContent = '🔊';
+  document.getElementById('gt-cn').textContent = gameCurrentWord.c;
+  document.getElementById('game-prompt').textContent = '听到了吗？找到对应的图片卡片！';
+}
+
+function onGameCardClick(card, item) {
+  if (!gameActive) return;
+  const fb = document.getElementById('game-feedback');
+  if (item.w === gameCurrentWord.w) {
+    fb.textContent = '✅ 太棒了！';
+    fb.className = 'correct';
+    card.classList.add('correct-answer');
+    card.querySelectorAll('.card-word, .card-meaning').forEach(el => el.style.display = 'block');
+    addStar(item.w);
+    gameActive = false;
+    setTimeout(startGame, 1100);
+  } else {
+    fb.textContent = '❌ 再试试！';
+    fb.className = 'wrong';
+    card.classList.add('wrong-answer');
+    setTimeout(() => card.classList.remove('wrong-answer'), 400);
+  }
+}
+
+buildGameCards();
+
+/* ══════════════════════════════════════════
+   FOLLOW-ALONG PANEL
+══════════════════════════════════════════ */
+let followIndex = 0;
+let followList = [];
+let autoPlay = false;
+let autoTimer = null;
+let recognition = null;
+let micActive = false;
+
+function toggleAuto() {
+  autoPlay = !autoPlay;
+  const sw = document.getElementById('auto-switch');
+  sw.classList.toggle('on', autoPlay);
+}
+
+function followStart() {
+  // Build shuffled list
+  followList = [...allWords].sort(() => Math.random() - 0.5);
+  followIndex = 0;
+  showFollowCard(followIndex);
+  document.getElementById('prev-btn').disabled = false;
+  document.getElementById('next-btn').disabled = false;
+  document.getElementById('speak-again-btn').disabled = false;
+  document.getElementById('mic-btn').disabled = false;
+}
+
+function showFollowCard(idx) {
+  clearTimeout(autoTimer);
+  if (!followList.length) return;
+  const item = followList[idx];
+  const total = followList.length;
+
+  // Animate card
+  const card = document.getElementById('follow-card');
+  card.style.animation = 'none';
+  void card.offsetWidth; // reflow
+  card.style.animation = '';
+
+  document.getElementById('follow-emoji').textContent = item.i;
+  document.getElementById('follow-word').textContent = item.w;
+  document.getElementById('follow-meaning').textContent = item.c;
+  document.getElementById('follow-category-tag').textContent = item.cat;
+  document.getElementById('follow-progress').textContent = `第 ${idx + 1} / ${total} 个`;
+  document.getElementById('progress-bar-fill').style.width = ((idx + 1) / total * 100) + '%';
+  document.getElementById('mic-result').textContent = '点击麦克风按钮录音跟读';
+  document.getElementById('mic-result').className = 'info';
+  document.getElementById('prev-btn').disabled = (idx === 0);
+
+  // Speak
+  speak(item.w, () => {
+    if (autoPlay) {
+      autoTimer = setTimeout(() => {
+        if (followIndex < followList.length - 1) followNext();
+      }, 2000);
+    }
+  });
+}
+
+function speakCurrentFollow() {
+  if (followList.length) speak(followList[followIndex].w);
+}
+
+function followNext() {
+  if (followIndex < followList.length - 1) {
+    followIndex++;
+    showFollowCard(followIndex);
+  } else {
+    document.getElementById('follow-progress').textContent = '🎉 全部完成！太棒了！';
+    burstConfetti();
+  }
+}
+
+function followPrev() {
+  if (followIndex > 0) {
+    followIndex--;
+    showFollowCard(followIndex);
+  }
+}
+
+/* ─── SPEECH RECOGNITION (MIC) ─── */
+function initRecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) return null;
+  const r = new SpeechRecognition();
+  r.lang = 'en-US';
+  r.interimResults = false;
+  r.maxAlternatives = 5;
+  r.onresult = (e) => {
+    const spoken = Array.from(e.results[0])
+      .map(alt => alt.transcript.trim().toLowerCase())
+      .join(' | ');
+    const target = (followList[followIndex]?.w || '').toLowerCase();
+    const heard = e.results[0][0].transcript.trim().toLowerCase();
+    const correct = heard === target || heard.includes(target) || target.includes(heard);
+    const resultEl = document.getElementById('mic-result');
+    if (correct) {
+      resultEl.textContent = `✅ 很棒！"${e.results[0][0].transcript}"`;
+      resultEl.className = 'correct';
+      addStar(target);
+      if (autoPlay) { autoTimer = setTimeout(followNext, 1200); }
+    } else {
+      resultEl.textContent = `❌ 你说了 "${e.results[0][0].transcript}"，再试试！`;
+      resultEl.className = 'wrong';
+    }
+    stopMic();
+  };
+  r.onerror = (e) => {
+    const resultEl = document.getElementById('mic-result');
+    if (e.error === 'not-allowed') {
+      resultEl.textContent = '⚠️ 请允许麦克风权限';
+    } else if (e.error === 'no-speech') {
+      resultEl.textContent = '🎙 没听到，再试试？';
+    } else {
+      resultEl.textContent = '⚠️ 麦克风出错：' + e.error;
+    }
+    resultEl.className = 'info';
+    stopMic();
+  };
+  r.onend = () => stopMic();
+  return r;
+}
+
+function toggleMic() {
+  if (!followList.length) return;
+  if (micActive) {
+    stopMic();
+  } else {
+    startMic();
+  }
+}
+
+function startMic() {
+  if (!recognition) recognition = initRecognition();
+  if (!recognition) {
+    document.getElementById('mic-result').textContent = '⚠️ 您的浏览器不支持语音识别（推荐 Chrome）';
+    document.getElementById('mic-result').className = 'info';
+    return;
+  }
+  micActive = true;
+  document.getElementById('mic-btn').classList.add('recording');
+  document.getElementById('mic-btn').textContent = '⏹';
+  document.getElementById('mic-result').textContent = '🎙 正在听...大声读出单词！';
+  document.getElementById('mic-result').className = 'info';
+  try { recognition.start(); } catch(e) {}
+}
+
+function stopMic() {
+  micActive = false;
+  document.getElementById('mic-btn').classList.remove('recording');
+  document.getElementById('mic-btn').textContent = '🎙';
+  try { recognition && recognition.stop(); } catch(e) {}
+}
+
+/* ══════════════════════════════════════════
+   SPELLING PANEL
+══════════════════════════════════════════ */
+let spellList = [];
+let spellIndex = 0;
+let spellWord = null;
+let spellHints = 0;
+let spellActive = false;
+let spellRound = []; // {correct: bool} for last 10
+
+function spellStart() {
+  spellList = [...allWords].sort(() => Math.random() - 0.5);
+  spellIndex = 0;
+  spellRound = [];
+  updateSpellScoreBar();
+  showSpellWord();
+  ['spell-hint-btn','spell-skip-btn','spell-speak-btn','spell-submit-btn'].forEach(id => {
+    document.getElementById(id).disabled = false;
+  });
+}
+
+function showSpellWord() {
+  spellActive = true;
+  spellHints = 0;
+  spellWord = spellList[spellIndex % spellList.length];
+
+  document.getElementById('spell-emoji').textContent = spellWord.i;
+  document.getElementById('spell-meaning').textContent = spellWord.c;
+  document.getElementById('spell-category').textContent = spellWord.cat;
+  document.getElementById('spell-progress').textContent =
+    `第 ${spellIndex + 1} 题 · 已答 ${spellRound.length} 个`;
+
+  // Build letter boxes
+  const boxes = document.getElementById('spell-boxes');
+  boxes.innerHTML = '';
+  for (let i = 0; i < spellWord.w.length; i++) {
+    const b = document.createElement('div');
+    b.className = 'letter-box';
+    b.id = 'lb-' + i;
+    boxes.appendChild(b);
+  }
+
+  // Reset input
+  const inp = document.getElementById('spell-input');
+  inp.value = '';
+  inp.className = '';
+  inp.disabled = false;
+  inp.placeholder = spellWord.w.length + ' 个字母';
+  inp.focus();
+
+  const fb = document.getElementById('spell-feedback');
+  fb.textContent = '';
+  fb.className = '';
+
+  // Auto-play audio
+  speak(spellWord.w);
+}
+
+function onSpellInput() {
+  if (!spellActive || !spellWord) return;
+  const inp = document.getElementById('spell-input');
+  let val = inp.value.toLowerCase().replace(/[^a-z]/g, '');
+  // Clamp to word length
+  if (val.length > spellWord.w.length) val = val.slice(0, spellWord.w.length);
+  inp.value = val;
+
+  // Update letter boxes
+  for (let i = 0; i < spellWord.w.length; i++) {
+    const box = document.getElementById('lb-' + i);
+    if (!box) continue;
+    if (i < val.length) {
+      box.textContent = val[i];
+      box.className = 'letter-box filled';
+    } else if (box.classList.contains('hint')) {
+      // keep hint
+    } else {
+      box.textContent = '';
+      box.className = 'letter-box';
+    }
+  }
+}
+
+function onSpellKey(e) {
+  if (e.key === 'Enter') spellSubmit();
+}
+
+function spellSubmit() {
+  if (!spellActive || !spellWord) return;
+  const val = document.getElementById('spell-input').value.toLowerCase().trim();
+  const target = spellWord.w.toLowerCase();
+  const fb = document.getElementById('spell-feedback');
+  const inp = document.getElementById('spell-input');
+
+  if (val === target) {
+    // Correct!
+    fb.textContent = '🎉 拼对了！太厉害！';
+    fb.className = 'correct';
+    inp.className = 'correct';
+    inp.disabled = true;
+    spellActive = false;
+    // Mark letter boxes green
+    for (let i = 0; i < target.length; i++) {
+      const box = document.getElementById('lb-' + i);
+      if (box) { box.textContent = target[i]; box.className = 'letter-box correct'; }
+    }
+    addStar(spellWord.w);
+    spellRound.push({ correct: true });
+    updateSpellScoreBar();
+    setTimeout(() => { spellIndex++; showSpellWord(); }, 1200);
+  } else if (val.length === 0) {
+    fb.textContent = '请先输入单词 😊';
+    fb.className = 'hint-msg';
+  } else {
+    // Wrong — show which letters are correct/wrong
+    fb.textContent = '❌ 再试试！';
+    fb.className = 'wrong';
+    inp.className = 'wrong';
+    for (let i = 0; i < target.length; i++) {
+      const box = document.getElementById('lb-' + i);
+      if (!box) continue;
+      if (box.classList.contains('hint')) continue;
+      if (i < val.length) {
+        box.textContent = val[i];
+        box.className = val[i] === target[i] ? 'letter-box correct' : 'letter-box wrong';
+      } else {
+        box.textContent = '';
+        box.className = 'letter-box';
+      }
+    }
+    setTimeout(() => {
+      inp.className = '';
+      // Reset non-hint boxes
+      for (let i = 0; i < target.length; i++) {
+        const box = document.getElementById('lb-' + i);
+        if (box && !box.classList.contains('hint')) {
+          box.textContent = i < val.length ? val[i] : '';
+          box.className = i < val.length ? 'letter-box filled' : 'letter-box';
+        }
+      }
+    }, 600);
+  }
+}
+
+function spellHint() {
+  if (!spellActive || !spellWord) return;
+  const target = spellWord.w.toLowerCase();
+  const inp = document.getElementById('spell-input');
+  const fb = document.getElementById('spell-feedback');
+
+  // Find first unrevealed position
+  let revealed = [];
+  for (let i = 0; i < target.length; i++) {
+    if (document.getElementById('lb-' + i)?.classList.contains('hint')) revealed.push(i);
+  }
+  if (revealed.length >= target.length - 1) {
+    fb.textContent = '已经全提示啦，自己拼吧！';
+    fb.className = 'hint-msg';
+    return;
+  }
+
+  // Pick a random unrevealed position
+  let candidates = [];
+  for (let i = 0; i < target.length; i++) {
+    if (!revealed.includes(i)) candidates.push(i);
+  }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  const box = document.getElementById('lb-' + pick);
+  box.textContent = target[pick];
+  box.className = 'letter-box hint';
+
+  spellHints++;
+  fb.textContent = `💡 提示了第 ${pick+1} 个字母`;
+  fb.className = 'hint-msg';
+  inp.focus();
+}
+
+function spellSkip() {
+  if (!spellWord) return;
+  const target = spellWord.w;
+  const fb = document.getElementById('spell-feedback');
+  const inp = document.getElementById('spell-input');
+  fb.textContent = `答案是：${target}`;
+  fb.className = 'wrong';
+  inp.disabled = true;
+  spellActive = false;
+  // Show answer in boxes
+  for (let i = 0; i < target.length; i++) {
+    const box = document.getElementById('lb-' + i);
+    if (box) { box.textContent = target[i]; box.className = 'letter-box wrong'; }
+  }
+  spellRound.push({ correct: false });
+  updateSpellScoreBar();
+  setTimeout(() => { spellIndex++; showSpellWord(); }, 1500);
+}
+
+function spellSpeak() {
+  if (spellWord) speak(spellWord.w);
+}
+
+function updateSpellScoreBar() {
+  const bar = document.getElementById('spell-score-bar');
+  const last = spellRound.slice(-10);
+  const correct = last.filter(r => r.correct).length;
+  bar.innerHTML = last.length
+    ? `最近${last.length}题：` + last.map(r =>
+        `<div class="score-dot ${r.correct ? 'correct' : 'wrong'}"></div>`
+      ).join('') + ` &nbsp;✅${correct}/${last.length}`
+    : '';
+}
+
+/* ══════════════════════════════════════════
+   CONFETTI
+══════════════════════════════════════════ */
+function burstConfetti() {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'burst';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  const COLORS = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#c77dff','#ff9a6b'];
+  const particles = Array.from({length: 90}, () => ({
+    x: Math.random() * canvas.width,
+    y: -10,
+    vx: (Math.random() - 0.5) * 5,
+    vy: Math.random() * 5 + 2,
+    r: Math.random() * 7 + 3,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    rot: Math.random() * 360,
+    vrot: (Math.random() - 0.5) * 10
+  }));
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+      ctx.restore();
+      p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.rot += p.vrot;
+    });
+    frame++;
+    if (frame < 80) requestAnimationFrame(draw);
+    else canvas.remove();
+  }
+  draw();
+}
+</script>
+</body>
+</html>
